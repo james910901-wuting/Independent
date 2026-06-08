@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>維修所需必備技能</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans TC',sans-serif;background:#f7f8fa;min-height:100vh;}
+
+  .page{max-width:1100px;margin:0 auto;padding:24px 16px 48px;}
+
+  /* 頂部大標題 — 橫跨全寬 */
+  .page-title{
+    font-size:20px;font-weight:700;color:#111;
+    margin-bottom:16px;padding:14px 20px;
+    background:#fff;border-radius:14px;
+    box-shadow:0 1px 4px rgba(0,0,0,.06);
+    border-left:4px solid #1D9E75;text-align:center;
+  }
+
+  /* 左右佈局 */
+  .layout{display:flex;gap:20px;align-items:flex-start;}
+
+  /* 左側 */
+  .main-col{flex:1;min-width:0;}
+  .category{background:#fff;border-radius:14px;margin-bottom:14px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .cat-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:9px 14px;border-radius:8px;border-left:4px solid;background:#f7f8fa;}
+  .cat-name{font-size:17px;font-weight:700;color:#111;flex-shrink:0;white-space:nowrap}
+  .cat-bar-wrap{flex:1;display:flex;align-items:center;gap:8px}
+  .cat-bar-track{flex:1;height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden}
+  .cat-bar-fill{height:100%;border-radius:3px;transition:width .35s}
+  .cat-pct{font-size:12px;font-weight:600;flex-shrink:0;width:36px;text-align:right;font-variant-numeric:tabular-nums}
+  .cat-legend{display:flex;align-items:center;gap:8px;font-size:11px;color:#888;margin-bottom:10px;padding:0 2px;flex-wrap:wrap;}
+  .cat-legend-seg{width:18px;height:10px;border-radius:3px;border:1.5px solid;display:inline-block;vertical-align:middle}
+  .cat-hint{margin-left:auto;font-size:11px;color:#bbb;white-space:nowrap;flex-shrink:0}
+  .skills-grid{display:flex;flex-direction:column;gap:8px}
+  .skill-item{display:grid;grid-template-columns:165px 1fr 36px;align-items:center;gap:10px}
+  .skill-name{font-size:13px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
+  .skill-name.on{color:#111;font-weight:500}
+  .segs{display:flex;gap:4px;align-items:center}
+  .seg{width:34px;height:18px;border-radius:5px;border:1.5px solid #ccc;background:#ececec;cursor:pointer;transition:all .15s;flex-shrink:0}
+  .seg:hover{border-color:#999;background:#d8d8d8;transform:scaleY(1.1)}
+  .skill-pct{font-size:11px;color:#bbb;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* 右側總表 */
+  .summary-col{width:230px;flex-shrink:0;position:sticky;top:24px;}
+  .summary-card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .summary-section-title{font-size:12px;font-weight:700;color:#666;margin-bottom:10px;letter-spacing:.03em;}
+  .summary-row{margin-bottom:10px;}
+  .summary-row-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+  .summary-cat-name{font-size:12px;font-weight:500;color:#333}
+  .summary-cat-pct{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  .summary-bar-track{height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden}
+  .summary-bar-fill{height:100%;border-radius:3px;transition:width .35s}
+  .summary-divider{height:0.5px;background:#f0f0f0;margin:12px 0;}
+  .summary-total-block{background:#f7f8fa;border-radius:10px;padding:12px;}
+  .summary-total-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .summary-total-label{font-size:12px;font-weight:700;color:#111}
+  .summary-total-pct{font-size:22px;font-weight:700;color:#1D9E75;font-variant-numeric:tabular-nums;line-height:1;}
+  .summary-total-bar-track{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-bottom:8px;}
+  .summary-total-bar-fill{height:100%;border-radius:3px;background:#1D9E75;transition:width .4s}
+  .save-status{font-size:10px;color:#bbb;text-align:right;min-height:14px;transition:color .3s;margin-top:2px;}
+  .save-status.saving{color:#f59e0b}
+  .save-status.saved{color:#1D9E75}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- 橫跨全寬的大標題 -->
+  <div class="page-title">維修所需必備技能</div>
+
+  <div class="layout">
+    <!-- 左側主內容 -->
+    <div class="main-col">
+      <div id="cats"></div>
+    </div>
+
+    <!-- 右側總表 -->
+    <div class="summary-col">
+      <div class="summary-card">
+        <div class="summary-section-title">📊 五大類完成度</div>
+        <div id="summary-rows"></div>
+        <div class="summary-divider"></div>
+        <div class="summary-total-block">
+          <div class="summary-total-top">
+            <span class="summary-total-label">可獨立自主作業</span>
+            <span class="summary-total-pct" id="s-total">0%</span>
+          </div>
+          <div class="summary-total-bar-track">
+            <div class="summary-total-bar-fill" id="s-total-bar" style="width:0%"></div>
+          </div>
+          <div class="save-status" id="save-status">載入中...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const LEVELS = [0,25,50,75,100];
+const SEG_COLORS = [
+  {bg:'#ececec',border:'#ccc'},
+  {bg:'#fef3c7',border:'#f59e0b'},
+  {bg:'#bbf7d0',border:'#34d399'},
+  {bg:'#6ee7b7',border:'#059669'},
+  {bg:'#1D9E75',border:'#085041'},
+];
+const LEGEND_HTML = `
+  <span style="font-weight:500;color:#555">熟練等級：</span>
+  <span style="display:flex;align-items:center;gap:3px"><span class="cat-legend-seg" style="background:#ececec;border-color:#ccc"></span>未學習</span>
+  <span style="display:flex;align-items:center;gap:3px"><span class="cat-legend-seg" style="background:#fef3c7;border-color:#f59e0b"></span>初學 25%</span>
+  <span style="display:flex;align-items:center;gap:3px"><span class="cat-legend-seg" style="background:#bbf7d0;border-color:#34d399"></span>熟悉 50%</span>
+  <span style="display:flex;align-items:center;gap:3px"><span class="cat-legend-seg" style="background:#6ee7b7;border-color:#059669"></span>進階 75%</span>
+  <span style="display:flex;align-items:center;gap:3px"><span class="cat-legend-seg" style="background:#1D9E75;border-color:#085041"></span>精通 100%</span>
+  <span class="cat-hint">點擊格子調整熟練等級</span>
+`;
+
+const cats = [
+  {name:'840C',     weight:0.20, color:'#378ADD', skills:['NCPLCDP備檔','硬碟備檔','資料回灌','判斷資料是否有用','更換硬體','靜態量測','連線step5','修改PLC','查看內部I/O和組態','內部參數修改','查看線路圖','準備料件','判斷問題','廠內測試']},
+  {name:'840D',     weight:0.25, color:'#7F77DD', skills:['NCPLCDP備檔','硬碟備檔','資料回灌','判斷資料是否有用','更換硬體','靜態量測','連線step7','修改PLC','查看內部I/O和組態','內部參數修改','連線startup-tool','查看線路圖','準備料件','判斷問題','廠內測試']},
+  {name:'840D SL',  weight:0.25, color:'#1D9E75', skills:['NCPLCDP備檔','硬碟備檔','資料回灌','判斷資料是否有用','更換硬體','靜態量測','查看線路圖','連線step7','修改PLC','查看內部I/O和組態','內部參數修改','連線startup-tool','SI安全智能開關','準備料件','廠內測試','判斷問題']},
+  {name:'自我提升',  weight:0.15, color:'#BA7517', skills:['SINAMICS課程','SINUMERIK課程','更了解機台架構','電腦資料管理及製作報表','建立英文讀和看的能力']},
+  {name:'與客戶應對', weight:0.15, color:'#D4537E', skills:['了解機台狀況','討論下一步的大致方向','讓客戶了解目前機台狀況','製作當天維修報告']},
+];
+const state = {};
+cats.forEach(c => c.skills.forEach(s => { state[c.name+'|'+s] = 0; }));
+
+const summaryRows = document.getElementById('summary-rows');
+cats.forEach(cat => {
+  const id = cat.name.replace(/\s/g,'_');
+  const row = document.createElement('div');
+  row.className = 'summary-row';
+  row.innerHTML = `
+    <div class="summary-row-top">
+      <span class="summary-cat-name">${cat.name}</span>
+      <span class="summary-cat-pct" id="s-pct-${id}" style="color:${cat.color}">0%</span>
+    </div>
+    <div class="summary-bar-track">
+      <div class="summary-bar-fill" id="s-bar-${id}" style="width:0%;background:${cat.color}"></div>
+    </div>
+  `;
+  summaryRows.appendChild(row);
+});
+
+const STORAGE_KEY = 'skill_tracker_v1';
+let saveTimer = null;
+
+function setStatus(text, cls) {
+  const el = document.getElementById('save-status');
+  el.textContent = text; el.className = 'save-status '+(cls||'');
+}
+function saveData() {
+  setStatus('儲存中...','saving');
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); setStatus('✓ 已自動儲存','saved'); }
+  catch(e) { setStatus('⚠️ 儲存失敗',''); }
+}
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) {
+      const saved = JSON.parse(raw);
+      Object.keys(saved).forEach(k => { if(k in state && LEVELS.includes(saved[k])) state[k]=saved[k]; });
+      updateAll(false); setStatus('✓ 已載入上次紀錄','saved');
+    } else { setStatus('尚無儲存紀錄',''); }
+  } catch(e) { setStatus('尚無儲存紀錄',''); }
+}
+function triggerSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveData, 800); }
+
+function updateAll(doSave=true) {
+  let weighted = 0;
+  cats.forEach(cat => {
+    const keys = cat.skills.map(s => cat.name+'|'+s);
+    const avg = keys.reduce((sum,k) => sum+state[k],0)/(keys.length*100);
+    weighted += avg*cat.weight;
+    const catPct = Math.round(avg*100);
+    const id = cat.name.replace(/\s/g,'_');
+    const fill = document.getElementById('bar-'+id);
+    const pctEl = document.getElementById('catpct-'+id);
+    if(fill) fill.style.width=catPct+'%';
+    if(pctEl) pctEl.textContent=catPct+'%';
+    const sFill = document.getElementById('s-bar-'+id);
+    const sPct = document.getElementById('s-pct-'+id);
+    if(sFill) sFill.style.width=catPct+'%';
+    if(sPct) sPct.textContent=catPct+'%';
+    keys.forEach(k => {
+      const lvlIdx = LEVELS.indexOf(state[k]);
+      for(let i=1;i<5;i++){
+        const seg = document.getElementById('seg-'+k.replace(/[|/\s]/g,'_')+'-'+i);
+        if(!seg) continue;
+        const col = i<=lvlIdx ? SEG_COLORS[lvlIdx] : SEG_COLORS[0];
+        seg.style.background=col.bg; seg.style.borderColor=col.border;
+      }
+      const nameEl=document.getElementById('name-'+k.replace(/[|/\s]/g,'_'));
+      if(nameEl) nameEl.className='skill-name'+(state[k]>0?' on':'');
+      const spctEl=document.getElementById('pct-'+k.replace(/[|/\s]/g,'_'));
+      if(spctEl) spctEl.textContent=state[k]+'%';
+    });
+  });
+  const gPct=Math.round(weighted*100);
+  document.getElementById('s-total').textContent=gPct+'%';
+  document.getElementById('s-total-bar').style.width=gPct+'%';
+  if(doSave) triggerSave();
+}
+
+const container=document.getElementById('cats');
+cats.forEach(cat => {
+  const id=cat.name.replace(/\s/g,'_');
+  const div=document.createElement('div');
+  div.className='category';
+  div.innerHTML=`
+    <div class="cat-header" style="border-left-color:${cat.color}">
+      <span class="cat-name">${cat.name}</span>
+      <div class="cat-bar-wrap">
+        <div class="cat-bar-track">
+          <div class="cat-bar-fill" id="bar-${id}" style="width:0%;background:${cat.color}"></div>
+        </div>
+        <span class="cat-pct" id="catpct-${id}" style="color:${cat.color}">0%</span>
+      </div>
+    </div>
+    <div class="cat-legend">${LEGEND_HTML}</div>
+    <div class="skills-grid" id="grid-${id}"></div>
+  `;
+  container.appendChild(div);
+
+  const grid=div.querySelector('.skills-grid');
+  cat.skills.forEach(skill => {
+    const key=cat.name+'|'+skill;
+    const sk=key.replace(/[|/\s]/g,'_');
+    const row=document.createElement('div');
+    row.className='skill-item';
+    const nameEl=document.createElement('span');
+    nameEl.className='skill-name'; nameEl.id='name-'+sk;
+    nameEl.textContent=skill; nameEl.title=skill;
+    row.appendChild(nameEl);
+    const segs=document.createElement('div');
+    segs.className='segs';
+    LEVELS.forEach((lvl,i) => {
+      if(i===0) return;
+      const seg=document.createElement('div');
+      seg.className='seg'; seg.id='seg-'+sk+'-'+i; seg.title=lvl+'%';
+      seg.onclick=()=>{ state[key]=state[key]===lvl?0:lvl; updateAll(); };
+      segs.appendChild(seg);
+    });
+    row.appendChild(segs);
+    const pctEl=document.createElement('span');
+    pctEl.className='skill-pct'; pctEl.id='pct-'+sk; pctEl.textContent='0%';
+    row.appendChild(pctEl);
+    grid.appendChild(row);
+  });
+});
+
+loadData();
+</script>
+</body>
+</html>
